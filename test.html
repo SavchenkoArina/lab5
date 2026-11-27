@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тест Лабораторной №5 (JWT)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; }
+        .box { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input { display: block; margin: 10px 0; padding: 8px; width: 300px; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #eee; padding: 10px; border-radius: 4px; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<h1>🔐 Тестирование JWT Аутентификации (Лаба 5)</h1>
+
+<div class="box">
+    <h3>1. Регистрация (/auth/register)</h3>
+    <input type="text" id="regName" placeholder="Имя" value="Арина">
+    <input type="email" id="regEmail" placeholder="Email" value="arina@test.com">
+    <input type="password" id="regPass" placeholder="Пароль" value="secret123">
+    <input type="text" id="regDevice" placeholder="ID устройства" value="browser-pc">
+    <button onclick="registerUser()">Зарегистрироваться</button>
+</div>
+
+<div class="box">
+    <h3>2. Вход (/auth/login)</h3>
+    <input type="email" id="loginEmail" placeholder="Email" value="arina@test.com">
+    <input type="password" id="loginPass" placeholder="Пароль" value="secret123">
+    <input type="text" id="loginDevice" placeholder="ID устройства" value="browser-pc">
+    <button onclick="loginUser()">Войти</button>
+</div>
+
+<div class="box">
+    <h3>3. Обновление токена (/auth/refresh)</h3>
+    <button onclick="refreshUserToken()">Обновить токен по Refresh</button>
+</div>
+
+<div class="box">
+    <h3>📋 Ответ сервера / Логи:</h3>
+    <pre id="output">Результаты запросов появятся здесь...</pre>
+</div>
+
+<script>
+    let currentAccessToken = "";
+    let currentRefreshToken = "";
+
+    function showOutput(data) {
+        document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function registerUser() {
+        try {
+            const res = await fetch('http://localhost:8080/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('regName').value,
+                    email: document.getElementById('regEmail').value,
+                    password: document.getElementById('regPass').value,
+                    deviceId: document.getElementById('regDevice').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                currentAccessToken = data.accessToken;
+                currentRefreshToken = data.refreshToken;
+            }
+            showOutput({ status: res.status, body: data });
+        } catch (err) {
+            showOutput({ error: err.message });
+        }
+    }
+
+    async function loginUser() {
+        try {
+            const res = await fetch('http://localhost:8080/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: document.getElementById('loginEmail').value,
+                    password: document.getElementById('loginPass').value,
+                    deviceId: document.getElementById('loginDevice').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                currentAccessToken = data.accessToken;
+                currentRefreshToken = data.refreshToken;
+            }
+            showOutput({ status: res.status, body: data });
+        } catch (err) {
+            showOutput({ error: err.message });
+        }
+    }
+
+    async function refreshUserToken() {
+        try {
+            const res = await fetch('http://localhost:8080/auth/refresh', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refreshToken: currentRefreshToken })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                currentAccessToken = data.accessToken;
+                currentRefreshToken = data.refreshToken;
+            }
+            showOutput({ status: res.status, body: data });
+        } catch (err) {
+            showOutput({ error: err.message });
+        }
+    }
+</script>
+</body>
+</html>

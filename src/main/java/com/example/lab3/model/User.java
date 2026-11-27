@@ -18,18 +18,24 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    // Связь с помещениями (один пользователь -> много помещений)
+    @Column(nullable = false)
+    private String password;
+
+    @Column(nullable = false)
+    private String role;
+
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Premise> premises = new ArrayList<>();
 
     public User() {}
 
-    public User(String name, String email) {
+    public User(String name, String email, String password, String role) {
         this.name = name;
         this.email = email;
+        this.password = password;
+        this.role = role;
     }
 
-    // Геттеры и сеттеры
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -38,6 +44,12 @@ public class User {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 
     public List<Premise> getPremises() { return premises; }
     public void setPremises(List<Premise> premises) { this.premises = premises; }

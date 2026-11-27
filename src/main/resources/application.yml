@@ -1,3 +1,8 @@
+jwt:
+  secret: MySuperSecretKeyForLab5JwtAuthenticationAtLeast32CharsLong12345
+  access-expiration-ms: 900000
+  refresh-expiration-ms: 604800000
+
 spring:
   datasource:
     url: jdbc:h2:mem:utility_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
